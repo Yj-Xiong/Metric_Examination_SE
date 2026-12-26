@@ -1,0 +1,88 @@
+﻿category,metric,family,status,condition_or_limitation
+A,SNR,classical,included,
+A,Itakura-Saito,envelope,included,
+A,STI,-,not included,需通道响应或标准测试信号
+A,Segmental SNR,classical,included,
+A,LLR,classical,included,
+A,CD (CEP),classical,included,
+A,LSD,classical,included,
+A,fwSNRseg,classical,included,
+A,WSS,classical,included,
+A,BSD,classical,included,
+A,ERLE,-,not included,需回声分量和抵消条件
+A,MCD,classical,included,
+A,PESQ,classical,included,
+A,LAR,envelope,included,
+A,"SDR, SIR, SAR",bss,partial,单目标仅计算 BSS Eval SDR。SIR、SAR 分解需独立干扰源
+A,NCM,classical,included,
+A,CSII,classical,included,
+A,PEMO-Q,-,not included,缺少经验证的 PEMO-Q 运行实现
+A,"CSIG, CBAK, COVL",classical,included,
+A,SSDR,-,not included,缺少单独通过处理链的目标语音分量
+A,HASQI,-,not included,未提供听力图
+A,POLQA,-,not included,未提供获授权的 POLQA 运行库
+A,STOI,classical,included,
+A,PEASS,-,not included,需独立源及 PEASS 运行库
+A,sEPSM,-,not included,缺少已验证的模型及对应输入
+A,ViSQOL (speech),visqol,included,
+A,"SRMR-CI, SRMR-HA, SRMR-HAcomp",-,not included,无设备参数或专用实现
+A,HASPI,-,not included,未提供听力图
+A,PEMO-Q-HI,-,not included,无听力图及专用实现
+A,eSTOI,classical,included,
+A,"SI-SDR, SI-SNR, SI-SIR, SI-SAR",classical,partial,计算 SI-SDR、SI-SNR。无独立干扰源，未分解 SI-SIR、SI-SAR
+A,SIIB,siib,included,短于 20 s 时仅供探索
+A,2f-model,-,not included,缺少所需的 PEAQ 特征实现
+A,wSTMI,classical,included,
+A,AECMOS,-,not included,无麦克风与远端信号对
+A,"HASA-Net, HASA-Net+",-,not included,缺少听力图和对应权重
+A,NORESQA,noresqa,included,
+A,STGI,classical,included,
+A,NORESQA-MOS,squim_nmr,included,TorchAudio SQUIM subjective 只计一次
+A,PLCMOS v0,-,not included,缺少 v0 双端权重，v2 单端另列
+A,NOMAD,nomad,included,
+A,SCOREQ (NMR),scoreq_nmr,included,
+A,GPT-Whisper,-,not included,无指定提示词、版本和可离线运行的语言模型
+A,PAM,pam,included,使用随模型提供的固定文本提示词
+A,SpeechBERTScore,speechbert,included,WavLM-Large 第 14 层，precision
+A,UrgentMOS (pairwise),urgent_pair,extra input,需显式指定第二条候选录音
+B,ANIQUE+,-,not included,缺少 ANIQUE+ 实现
+B,"SRMR, nSRMR",acoustic,included,
+B,MFBE-SVR,-,not included,缺少已训练的支持向量回归器
+B,ModA (normalized),acoustic,included,
+B,Andersen CNN,-,not included,缺少可复现的训练权重
+B,Quality-Net,-,not included,缺少对应权重
+B,MOSNet,mosnet,included,
+B,DNSMOS P.808,dnsmos,included,
+B,SESQA,-,not included,缺少可核验的模型和权重
+B,STOI-Net,stoi_net,included,
+B,WAWEnets,wawenets,included,
+B,DNSMOS P.835,dnsmos,included,
+B,MOSA-Net,mosanet,included,
+B,NISQA (NR),nisqa,included,
+B,SSL-MOS,ssl_mos,included,
+B,MTI-Net,-,not included,缺少该模型使用的微调特征提取器
+B,SpeechLMScore,-,not included,缺少匹配的离散单元聚类器
+B,UTMOS,utmos,included,
+B,WV-MOS,-,not included,未取得原始 WV-MOS 权重
+B,PLCMOS (NR),plcmos_nr,included,
+B,SQUIM Objective model,squim,included,
+B,SCOREQ (NR),scoreq_nr,included,
+B,Distill-MOS,vq_distill,included,
+B,MaskQSS,-,not included,缺少对应预训练权重
+B,SIGMOS,sigmos,included,
+B,UTMOSv2,utmosv2,included,
+B,VQScore,vq_distill,included,
+B,Audiobox Aesthetics,audiobox,included,
+B,ARECHO,arecho,included,
+B,Uni-VERSA (NR),universa_base,included,
+B,Uni-VERSA-Ext,uni_versa_ext22,included,
+B,SQ-AST,sq_ast,included,
+B,UrgentMOS (NR),urgentmos,included,
+C,EER,verification.py,extra input,需独立注册录音与目标、冒认试验
+C,WER,asr,included,自动转写对照。人工文本用 asr_text
+C,CER,asr,included,自动转写对照。人工文本用 asr_text
+C,Speaker similarity,speaker,included,
+C,LPS,lps,included,
+C,Beep-PER,beep.py,extra input,仅英文，需要自备 BEEP 词典
+C,Emotion similarity,emotion,included,
+C,LID accuracy,lid,extra input,需真实语种标签，未提供时跳过

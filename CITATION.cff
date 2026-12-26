@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+title: "Metric_Examination_SE: Evaluation companion for speech enhancement metrics"
+type: dataset
+message: "If you use the aggregate results or evaluator companion, cite the associated review manuscript."
+authors:
+  - family-names: Xiong
+    given-names: Yujie
+  - family-names: Xu
+    given-names: Chunyang
+  - family-names: Zhu
+    given-names: Mengyao
+version: "0.1.0"
+date-released: 2026-12-26
+license: CC-BY-4.0
+repository-code: "https://github.com/Yj-Xiong/Metric_Examination_SE"
