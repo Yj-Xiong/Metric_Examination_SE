@@ -32,7 +32,86 @@ def fixed(value):
 
 
 results = read_csv("data/generated/figure_5_7_coefficients_wide.csv")
-methods = read_csv("data/versions/metric_implementation_guide.csv")
+inventory = read_csv("data/versions/metric_implementation_guide.csv")
+inventory_by_name = {row["metric"]: row for row in inventory}
+
+# The landing page indexes only outputs present in the plotted results. The
+# full review inventory remains in the version data, while this table connects
+# each evaluated output to the source-backed implementation that produced it.
+prefix_methods = [
+    ("universa_ext_", "Uni-VERSA-Ext"),
+    ("universa_base_", "Uni-VERSA (NR)"),
+    ("arecho_", "ARECHO"),
+    ("wawenets_", "WAWEnets"),
+    ("audiobox_", "Audiobox Aesthetics"),
+    ("squim_", "SQUIM Objective model"),
+    ("sq_ast_", "SQ-AST"),
+    ("nisqa_", "NISQA (NR)"),
+    ("sigmos_", "SIGMOS"),
+]
+exact_methods = {
+    "classic_cbak": "CSIG, CBAK, COVL",
+    "classic_covl": "CSIG, CBAK, COVL",
+    "classic_seg_snr": "Segmental SNR",
+    "csii_high": "CSII",
+    "csii_low": "CSII",
+    "csii_mid": "CSII",
+    "distill_mos": "Distill-MOS",
+    "dnsmos_bak": "DNSMOS P.835",
+    "estoi": "eSTOI",
+    "fwSNRseg": "fwSNRseg",
+    "lps": "LPS",
+    "mcd": "MCD",
+    "ncm": "NCM",
+    "pam_positive_quality": "PAM",
+    "pesq": "PESQ",
+    "plcmos_v2_nr": "PLCMOS (NR)",
+    "scoreq_nr_natural": "SCOREQ (NR)",
+    "scoreq_ref": "SCOREQ (NMR)",
+    "speaker_sim_matched_clean": "Speaker similarity",
+    "speechbert_precision": "SpeechBERTScore",
+    "ssl_mos_bvcc": "SSL-MOS",
+    "stgi": "STGI",
+    "stoi": "STOI",
+    "utmos": "UTMOS",
+    "visqol_v3_speech": "ViSQOL (speech)",
+    "wstmi": "wSTMI",
+    "urgentmos": "UrgentMOS (NR)",
+}
+label_by_output = {}
+for result in results:
+    if result["metric"] in label_by_output and label_by_output[result["metric"]] != result["label"]:
+        raise ValueError("Inconsistent display labels for " + result["metric"])
+    label_by_output[result["metric"]] = result["label"]
+
+methods = []
+for output_name, output_label in label_by_output.items():
+    source_name = exact_methods.get(output_name)
+    if source_name is None:
+        source_name = next((name for prefix, name in prefix_methods if output_name.startswith(prefix)), None)
+    if source_name is None or source_name not in inventory_by_name:
+        raise ValueError("No source implementation mapping for evaluated output " + output_name)
+    source = inventory_by_name[source_name]
+    if source["status"].lower() not in ("implemented", "partial", "additional input"):
+        raise ValueError("Evaluated output maps to an unsupported source entry " + output_name)
+    methods.append({
+        "category": {"A": "Conditional", "B": "Non-intrusive", "C": "Downstream task"}.get(source["category"], source["category"]),
+        "metric": output_label,
+        "source_method": source_name,
+        "status": source["status"],
+        "primary_reference": source["primary_reference"],
+        "reference_key": source["reference_key"],
+        "reference_link": source["reference_link"],
+        "runner_entry": source["runner_entry"],
+        "configuration_note": source["configuration_note"],
+    })
+source_method_count = len({row["source_method"] for row in methods})
+
+write_csv(
+    "data/generated/figure_5_7_source_implementations.csv",
+    methods,
+    ["category", "metric", "source_method", "primary_reference", "reference_key", "reference_link", "runner_entry", "configuration_note", "status"],
+)
 
 # A compact, table-ready CSV accompanies the fuller coefficient export.
 paper_rows = []
@@ -89,7 +168,7 @@ main{padding-bottom:20px}.lead-grid{display:grid;grid-template-columns:1.2fr .8f
 <nav class="nav"><div class="wrap"><a href="#start">Start here</a><a href="#figures">Figures</a><a href="#results">Results tables</a><a href="#metrics">Metric implementation</a><a href="#run">Run evaluation</a></div></nav>
 <main class="wrap">
 <section id="start" class="lead-grid">
-<article class="panel"><div class="tag">Contents</div><h2>From a metric citation to a runnable implementation</h2><p>The implementation directory connects the metric’s primary reference to the code path in the supplied evaluator. It states whether the metric is implemented, partially implemented, or requires input that is not bundled. The result tables retain the paper’s metric ordering and give the LCC, SRCC, confidence intervals, and their mean.</p><div class="numbers"><div><b>87</b><span>catalogued measures</span></div><div><b>270</b><span>plotted result rows</span></div><div><b>1</b><span>evaluation package</span></div></div></article>
+<article class="panel"><div class="tag">Contents</div><h2>From a metric citation to a runnable implementation</h2><p>The implementation directory connects each evaluated output in Figures 5–7 to the source method and code entry point used to produce it. The result tables follow the paper’s ordering and report LCC, SRCC, confidence intervals, and their mean.</p><div class="numbers"><div><b>__OUTPUT_COUNT__</b><span>evaluated outputs</span></div><div><b>__SOURCE_COUNT__</b><span>source implementations</span></div><div><b>270</b><span>case-specific result rows</span></div></div></article>
 <article class="panel"><div class="tag">Reusable tool</div><h2>full_evaluation_lite</h2><p>Standalone Linux x86-64 package. The README lists the input formats, optional reference material, installation, metric selection, and outputs. Model files are fetched only for selected metric families.</p><a class="button" href="tools/full_evaluation_lite.zip">Download evaluation package</a><a class="button light" href="docs/full_evaluation_lite_README.md">Setup and command examples</a></article>
 </section>
 
@@ -99,9 +178,9 @@ main{padding-bottom:20px}.lead-grid{display:grid;grid-template-columns:1.2fr .8f
 <div class="controls"><label for="case">Case</label><select id="case"><option>Case 1-A</option><option>Case 1-B</option><option>Case 2</option><option>Case 3-A</option><option>Case 3-B</option><option>Case 3-C</option></select><label for="year">Year</label><select id="year"><option>2024</option><option>2025</option><option>2026</option></select><label for="scope">Pool</label><select id="scope"><option value="pooled">Full</option><option value="simulated">Simulated</option><option value="recorded">Real</option><option value="acoustic">Acoustic degradation</option></select><label for="search">Find metric</label><input id="search" type="search" placeholder="Metric name"></div>
 <div class="table-box"><table><thead><tr><th class="metric-col">Metric</th><th>LCC [95% CI]</th><th>SRCC [95% CI]</th><th>Mean</th></tr></thead><tbody id="result-rows"></tbody></table></div><p id="result-note" class="small" aria-live="polite"></p></section>
 
-<section id="metrics" class="section"><div class="section-head"><div><div class="tag">Metric-by-metric reference</div><h2>Sources and implementation entry points</h2><p class="section-intro">Each row gives the primary reference cited in the metric table, the corresponding implementation entry point, and the input or configuration that affects its use. Asset checksums are kept in the technical manifests and are not repeated here.</p></div><a class="button light" href="data/versions/metric_implementation_guide.csv">Download metric guide CSV</a></div>
+<section id="metrics" class="section"><div class="section-head"><div><div class="tag">Evaluated outputs</div><h2>Source papers and implementation entry points</h2><p class="section-intro">This index covers outputs calculated with the source-backed evaluator and reported in Figures 5–7. Each entry links the source method to its implementation path and input configuration.</p></div><a class="button light" href="data/generated/figure_5_7_source_implementations.csv">Download evaluated-output CSV</a></div>
 <div class="controls"><label for="metric-search">Search</label><input id="metric-search" type="search" placeholder="Metric, source title, code file, or input condition"><label for="category">Class</label><select id="category"><option value="">All</option><option>Conditional</option><option>Non-intrusive</option><option>Downstream task</option></select><label for="availability">Availability</label><select id="availability"><option value="">All</option><option>Implemented</option><option>Partial</option><option>Not included</option><option>Additional input</option></select></div>
-<div class="table-box"><table><thead><tr><th>Metric</th><th>Primary source</th><th>Implementation</th><th>Input and configuration</th><th>Status</th></tr></thead><tbody id="metric-rows"></tbody></table></div><p id="metric-note" class="small" aria-live="polite"></p>
+<div class="table-box"><table><thead><tr><th>Evaluated output</th><th>Source paper</th><th>Implementation</th><th>Input and configuration</th><th>Status</th></tr></thead><tbody id="metric-rows"></tbody></table></div><p id="metric-note" class="small" aria-live="polite"></p>
 <details class="details"><summary>Technical version records</summary><p>The package version and model asset manifests are available as <a href="data/versions/metric_implementation_versions.csv">implementation versions</a>, <a href="data/versions/model_assets.csv">model assets</a>, and <a href="data/versions/assets.json">asset index</a>.</p></details></section>
 
 <section id="run" class="section"><div class="tag">Quick start</div><h2>Run selected metric families</h2><div class="steps"><article class="step"><b>1 · Unpack and inspect</b><p><span class="code">unzip full_evaluation_lite.zip<br>cd full_evaluation_lite<br>python3 score_audio.py --list</span></p></article><article class="step"><b>2 · Score audio</b><p><span class="code">python3 score_audio.py ../recordings.zip -o ../results --metrics single --device cpu</span></p></article><article class="step"><b>3 · Check coverage</b><p>Review <span class="code">scores.csv</span>, <span class="code">coverage.csv</span>, <span class="code">families.csv</span>, and <span class="code">issues.csv</span>.</p></article></div><div class="callout">Reference-based and non-matching-reference metrics need the inputs listed in the package README.</div></section>
@@ -125,7 +204,7 @@ function updateMethods(){
  document.getElementById('metric-rows').innerHTML=rows.map(m=>{
   const ref=m.reference_link?'<a href="'+esc(m.reference_link)+'" target="_blank" rel="noopener">'+esc(m.primary_reference)+'</a>':esc(m.primary_reference);
   const statusClass=m.status.toLowerCase().replace(/\s+/g,'-');
-  return '<tr><td><b>'+esc(m.metric)+'</b><br><span class="small">'+esc(m.category)+'</span></td><td class="source-col">'+ref+'</td><td class="entry-col"><code>'+esc(m.runner_entry)+'</code></td><td class="config-col">'+esc(m.configuration_note)+'</td><td><span class="status '+statusClass+'">'+esc(m.status)+'</span></td></tr>';
+  return '<tr><td><b>'+esc(m.metric)+'</b><br><span class="small">'+esc(m.category)+' · '+esc(m.source_method)+'</span></td><td class="source-col">'+ref+'</td><td class="entry-col"><code>'+esc(m.runner_entry)+'</code></td><td class="config-col">'+esc(m.configuration_note)+'</td><td><span class="status '+statusClass+'">'+esc(m.status)+'</span></td></tr>';
  }).join('');
  document.getElementById('metric-note').textContent=rows.length+' of '+METHODS.length+' metric entries.';
 }
@@ -136,6 +215,6 @@ updateResults();updateMethods();
 </body>
 </html>'''
 
-page = page.replace("__FIGURES__", figure_html).replace("__RESULTS__", results_json).replace("__METHODS__", methods_json)
+page = page.replace("__FIGURES__", figure_html).replace("__RESULTS__", results_json).replace("__METHODS__", methods_json).replace("__OUTPUT_COUNT__", str(len(methods))).replace("__SOURCE_COUNT__", str(source_method_count))
 (ROOT / "index.html").write_text(page, encoding="utf-8")
 print(f"Built offline page: {len(page.encode('utf-8')):,} bytes; {len(results)} plotted rows; {len(methods)} metric entries.")
