@@ -1,0 +1,87 @@
+input_class,measurement_dimension,appendix_metric
+A,Signal-level,SNR
+A,Signal-level,Itakura--Saito
+A,Signal-level,Segmental SNR
+A,Signal-level,LLR
+A,Signal-level,CD (CEP)
+A,Signal-level,LSD
+A,Signal-level,fwSNRseg
+A,Signal-level,WSS
+A,Signal-level,BSD
+A,Signal-level,ERLE
+A,Signal-level,MCD
+A,Signal-level,LAR
+A,Signal-level,"SDR, SIR, SAR"
+A,Signal-level,SSDR
+A,Signal-level,"SI-SDR, SI-SNR, SI-SIR, SI-SAR"
+A,Perceptual quality,PESQ
+A,Perceptual quality,PEMO-Q
+A,Perceptual quality,"CSIG, CBAK, COVL"
+A,Perceptual quality,POLQA
+A,Perceptual quality,ViSQOL (speech)
+A,Perceptual quality,PEASS
+A,Perceptual quality,2f-model
+A,Perceptual quality,NORESQA-MOS
+A,Perceptual quality,PLCMOS v0
+A,Perceptual quality,GPT--Whisper
+A,Perceptual quality,PAM
+A,Perceptual quality,UrgentMOS (pairwise)
+A,Intelligibility,STI
+A,Intelligibility,NCM
+A,Intelligibility,CSII
+A,Intelligibility,STOI
+A,Intelligibility,sEPSM
+A,Intelligibility,HASPI
+A,Intelligibility,PEMO-Q-HI
+A,Intelligibility,eSTOI
+A,Intelligibility,SIIB
+A,Intelligibility,wSTMI
+A,Intelligibility,STGI
+A,Content and identity,SpeechBERTScore
+A,Multidimensional,"SRMR-CI, SRMR-HA, SRMR-HAcomp"
+A,Multidimensional,HASQI
+A,Multidimensional,"HASA-Net, HASA-Net+"
+A,Multidimensional,AECMOS
+A,Learned representation,NORESQA
+A,Learned representation,NOMAD
+A,Learned representation,SCOREQ (NMR)
+B,Signal-level,"SRMR, nSRMR"
+B,Perceptual quality,ANIQUE+
+B,Perceptual quality,MFBE--SVR
+B,Perceptual quality,Quality-Net
+B,Perceptual quality,MOSNet
+B,Perceptual quality,DNSMOS P.808
+B,Perceptual quality,SESQA
+B,Perceptual quality,WAWEnets
+B,Perceptual quality,UTMOS
+B,Perceptual quality,WV-MOS
+B,Perceptual quality,PLCMOS (NR)
+B,Perceptual quality,Distill-MOS
+B,Perceptual quality,MaskQSS
+B,Perceptual quality,UTMOSv2
+B,Perceptual quality,Audiobox Aesthetics
+B,Perceptual quality,UrgentMOS (NR)
+B,Intelligibility,ModA (normalized)
+B,Intelligibility,Andersen CNN
+B,Intelligibility,STOI-Net
+B,Intelligibility,SpeechLMScore
+B,Multidimensional,DNSMOS P.835
+B,Multidimensional,MOSA-Net
+B,Multidimensional,NISQA (NR)
+B,Multidimensional,MTI-Net
+B,Multidimensional,SQUIM Objective model
+B,Multidimensional,SIGMOS
+B,Multidimensional,ARECHO
+B,Multidimensional,SQ-AST
+B,Learned representation,SSL-MOS
+B,Learned representation,SCOREQ (NR)
+B,Learned representation,VQScore
+C,Intelligibility,WER
+C,Intelligibility,CER
+C,Intelligibility,LPS
+C,Intelligibility,Beep-PER
+C,Content and identity,EER
+C,Content and identity,Speaker similarity
+C,Content and identity,Emotion similarity
+C,Content and identity,LID accuracy
+B,Multidimensional,Uni-VERSA variants
