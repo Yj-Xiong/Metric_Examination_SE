@@ -1,5 +1,0 @@
-Creative Commons Attribution 4.0 International (CC BY 4.0)
-
-The CC BY 4.0 licence applies to original aggregate tables, metadata, showcase HTML, and glue scripts in this repository. It does not apply to third-party code, model checkpoints, runtime wheels, or other materials bundled inside tools/full_evaluation_lite.zip. Those materials retain their own upstream licences. See NOTICE.md.
-
-Full licence text: https://creativecommons.org/licenses/by/4.0/legalcode

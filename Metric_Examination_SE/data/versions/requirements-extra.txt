@@ -1,3 +1,0 @@
-# RawNet3 and audio feature dependencies
-# ESPnet scoring code is bundled.
-asteroid-filterbanks==0.4.0

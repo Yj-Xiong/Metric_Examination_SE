@@ -1,20 +1,32 @@
 # Metric_Examination_SE
 
-Companion resources for the review of objective speech-enhancement evaluation. The repository follows a reader-first layout: metric references and implementation entry points, aggregate paper results, then the reusable evaluation package.
+Code and supplementary resources for “A Review for Speech Quality Assessment in Speech Enhancement: From Traditional to Neural Prediction Metrics.” The repository includes the metric implementations and configurations used in the review, the data behind Figures 5–7, and a standalone evaluation package.
 
-## Open the resource page
+Open the [evaluation resource page](https://yj-xiong.github.io/Metric_Examination_SE/) for the figures and searchable result tables.
 
-Open [`index.html`](index.html) in a browser. It works offline and provides:
+## Metric implementations
 
-- vector figures and searchable, appendix-style correlation tables for Figures 5–7;
-- a searchable metric guide linking each measure to its primary cited source, implementation entry point, input requirements, and availability;
-- the standalone evaluator and its setup instructions.
+The implementation index records each metric’s primary reference, runner entry point, required inputs, and availability: [`metric_implementation_guide.csv`](data/versions/metric_implementation_guide.csv).
 
-CSV files are provided for the result tables and the metric guide. The full coefficient export is separate from the compact table values.
+| Metric group | Main implementation entry points |
+|---|---|
+| Conditional signal and spectral measures | `score_audio.py:make("classical")` → `scripts/acoustic.py:score()`; LPC measures use `scripts/acoustic.py:spectral_envelope()` |
+| Perceptual and intelligibility measures | `score_audio.py:make()` → `scripts/predict.py:predict_function()`; non-matching-reference methods use `scripts/auxiliary.py:scorer()` |
+| Non-intrusive acoustic measures | `scripts/predict.py:predict_function("acoustic")` → SRMR, nSRMR, and ModA implementations in `scripts/acoustic.py` |
+| Downstream measures | Whisper WER/CER and LID in `scripts/predict.py`; speaker and emotion similarity in `scripts/identity.py`; EER and Beep-PER use `scripts/verification.py` and `scripts/beep.py` |
 
-## Run the evaluator
+Detailed setup and metric-specific handling are in the [evaluator README](docs/full_evaluation_lite_README.md). The [metric implementation notes](docs/METRIC_IMPLEMENTATIONS.md) describe the runner paths and configuration choices.
 
-The package uses Linux x86-64 and Python 3.10. UrgentMOS uses a separate Python 3.11 environment. For installation, input requirements, metric selection, alignment behavior, and output files, see [`docs/full_evaluation_lite_README.md`](docs/full_evaluation_lite_README.md).
+## Results
+
+- [Compact values for Figures 5–7](data/generated/figure_5_7_appendix_values.csv)
+- [Complete plotted coefficient table](data/generated/figure_5_7_coefficients_wide.csv)
+- [Long-format coefficient table](data/generated/figure_5_7_coefficients_long.csv)
+- [Editable taxonomy table from Section V](docs/objective_metric_taxonomy_table.tex)
+
+The resource page displays the paper figures and lets readers filter each result table by case, year, and recording group.
+
+## Run the evaluation package
 
 ```bash
 unzip -q tools/full_evaluation_lite.zip
@@ -23,16 +35,8 @@ python3 score_audio.py --list
 python3 score_audio.py ../recordings.zip -o ../results --metrics single --device cpu
 ```
 
-Review `scores.csv`, `coverage.csv`, `families.csv`, and `issues.csv` together. Conditional measures and non-matching-reference methods require the corresponding additional audio inputs.
+See the [setup and usage guide](docs/full_evaluation_lite_README.md) for installation, input conditions, metric selection, alignment, and result files.
 
-## Files
+## Citation
 
-- `data/generated/figure_5_7_appendix_values.csv` contains only the displayed metric values, confidence intervals, and means.
-- `data/generated/figure_5_7_coefficients_wide.csv` and `figure_5_7_coefficients_long.csv` contain the complete plotted coefficient records.
-- `data/versions/metric_implementation_guide.csv` is the human-readable metric, source, code, and configuration index.
-- `data/versions/metric_implementation_versions.csv`, `model_assets.csv`, `runtime_assets.csv`, and `assets.json` are technical version and integrity records.
-- `docs/objective_metric_taxonomy_table.tex` is the editable Section V taxonomy table.
-- `docs/PAPER_SCORING_PROTOCOL.md` summarizes the calculation units and analysis choices used for Figures 5–7.
-- `tools/full_evaluation_lite.zip` is the standalone evaluator package.
-
-No speech recordings, listener-level ratings, utterance identifiers, or per-utterance score pairs are distributed. The aggregate results and original project text follow [`LICENSE`](LICENSE). Bundled third-party code, runtime components, and model files retain their own terms; see [`NOTICE.md`](NOTICE.md).
+If you use the implementation or aggregate results, cite the accompanying review manuscript.

@@ -1,4 +1,0 @@
-runtime,filename,bytes,sha256,families
-av,av-13.1.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl,33122108,1d568c4d7a36df52c0774d52e6d730148775ead16daed81c10dafc2569b5a38d,universa_base | arecho | speechbert | speaker
-onnxruntime-gpu,onnxruntime_gpu-1.19.2-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl,226178508,a49740e079e7c5215830d30cde3df792e903df007aa0b0fd7aa797937061b27a,scoreq_nmr | scoreq_nr
-tensorflow-cpu,tensorflow_cpu-2.15.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl,207165286,ba9503db2c5357ea21938555323581fbdabf3d051b6bc1b5f73c5b0ae034d077,mosnet | mosanet | stoi_net
