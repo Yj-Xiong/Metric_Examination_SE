@@ -40,12 +40,21 @@ def bib_entries(text):
         year = brace_value(block, "year")
         doi = brace_value(block, "doi")
         url = brace_value(block, "url") or brace_value(block, "URL")
+        protected_org = re.fullmatch(r"\{[^{}]*\}", author.strip())
         author = author.replace("{", "").replace("}", "").replace("~", " ").replace(r"\,", " ")
-        first_author = author.split(" and ", 1)[0].strip()
+        first_author = author.strip() if protected_org else author.split(" and ", 1)[0].strip()
+        first_author = (first_author.replace(r"\o", "ø").replace(r"\O", "Ø")
+                        .replace(r"\ae", "æ").replace(r"\AE", "Æ")
+                        .replace(r"\aa", "å").replace(r"\AA", "Å")
+                        .replace(r"\ss", "ß").replace(r"\`a", "à")
+                        .replace(r"\'a", "á"))
         if "," in first_author:
             first_author = first_author.split(",", 1)[0].strip()
-        title = (title.replace("{", "").replace("}", "").replace(r"\&", "&")
-                 .replace(r"\textendash", "–").replace("~", " "))
+        title = (title.replace(r"\textendash", "–").replace(r"\textit{", "").replace(r"\emph{", "")
+                 .replace(r"\o", "ø").replace(r"\O", "Ø").replace(r"\ae", "æ")
+                 .replace(r"\AE", "Æ").replace(r"\aa", "å").replace(r"\AA", "Å")
+                 .replace(r"\ss", "ß").replace(r"\`a", "à").replace(r"\'a", "á")
+                 .replace("{", "").replace("}", "").replace(r"\&", "&").replace("~", " "))
         link = "https://doi.org/" + doi.strip() if doi else url.strip()
         entries[match.group(2)] = {
             "author": first_author,
@@ -205,6 +214,40 @@ LIMITS = {
     "需真实语种标签，未提供时跳过": "Requires a gold language label; skipped when one is not supplied.",
 }
 
+# Direct public landing pages for sources whose BibTeX records do not contain a
+# URL. These are kept here so the repository index can expose the original
+# source without putting implementation-specific URLs in the paper table.
+DIRECT_LINKS = {
+    "itakurasaito1968": "https://cir.nii.ac.jp/crid/1574231875716873856",
+    "houtgast1970sti": "https://kivi.nl/_Resources/Persistent/9/4/0/0/94000c2e88ebb80a9db645646fa593741018b9eb/NERG%201970%20Deel%2035%20nr.%2010.pdf#page=8",
+    "houtgast1971sti": "https://www.steeneken.nl/wp-content/uploads/2017/08/STI-references-2014.pdf",
+    "houtgast1971sti": "https://www.steeneken.nl/wp-content/uploads/2017/08/STI-references-2014.pdf",
+    "noll1974": "https://www.static.tu.berlin/fileadmin/www/10002201/P.NOLL-VEROEFF.pdf#page=7",
+    "campanella1972erle": "https://www.comsathistory.com/COMSAT%20Technical%20Review/CTR%20Spring%201972%2C%20V.%202-1%2C%20.PDF#page=3",
+    "rix2000pesq": "https://aes.org/publications/elibrary-page/?id=11063",
+    "papamichalis1983lar": "https://repository.gatech.edu/bitstreams/b7d80cab-35d1-4057-8b0d-ba2d0482ac9d/download#page=12",
+    "gribonval2003bss": "https://citeseerx.ist.psu.edu/document?doi=0f1a03795c6c510b8488f8bc73d1bf7ed2a56bc9&repid=rep1&type=pdf",
+    "kates2010": "https://aes.org/publications/elibrary/elibrary-page/?id=15451",
+    "polqa2010release": "https://www.itu.int/rec/T-REC-P.863/en",
+    "emiya2011peass": "https://doi.org/10.1109/TASL.2011.2109381",
+    "hines2012source": "https://arrow.tudublin.ie/scschcomcon/163/",
+    "manocha2021noresqa": "https://papers.nips.cc/paper_files/paper/2021/hash/bc6d753857fe3dd4275dff707dedf329-Abstract.html",
+    "falk2008": "https://musaelab.ca/pdfs/C24.pdf",
+    "zezario2020stoinet": "https://arxiv.org/abs/2011.04292",
+    "catellier2020wawenets": "https://www.its.ntia.gov/publications/details?pub=3242",
+    "fu2024vqscore": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/2375085c9e5afdfcab8c564e42ec0019-Abstract-Conference.html",
+    "hub1997": "https://catalog.ldc.upenn.edu/docs/LDC2001S91/h4ne97ep.htm",
+    "atisanique": "https://webstore.ansi.org/standards/atis/ATIS01000052006",
+    "beerends2013polqa2": "https://aes.org/publications/elibrary/elibrary-page/?id=16829",
+    "p862": "https://www.itu.int/rec/T-REC-P.862/en",
+    "p863": "https://www.itu.int/rec/T-REC-P.863/en",
+    "p863_2011": "https://www.itu.int/rec/T-REC-P.863-201110-I/en",
+    "polqa2010release": "https://www.opticom.de/esystems/cms_opticom/news/pics/n73.pdf",
+    "p862": "https://www.itu.int/rec/T-REC-P.862/en",
+    "p863": "https://www.itu.int/rec/T-REC-P.863/en",
+    "p863_2011": "https://www.itu.int/rec/T-REC-P.863-201110-I/en",
+}
+
 
 def main():
     bib = bib_entries((PAPER / "standard_references-clean.bib").read_text(encoding="utf-8"))
@@ -239,20 +282,21 @@ def main():
             source_entry = ENTRY["beep.py"]
         if name == "NORESQA-MOS":
             source_entry = ENTRY["squim_nmr"]
+        link = primary.get("link", "") or DIRECT_LINKS.get(keys[0] if keys else "", "")
         rows.append({
             "category": {"A": "Conditional", "B": "Non-intrusive", "C": "Downstream task"}.get(item["category"], item["category"]),
             "metric": name,
             "status": status,
             "primary_reference": citation,
             "reference_key": keys[0] if keys else "",
-            "reference_link": primary.get("link", ""),
+            "reference_link": link,
             "runner_entry": source_entry,
             "configuration_note": config,
         })
 
     out = ROOT / "data/versions/metric_implementation_guide.csv"
     with out.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     if missing:
